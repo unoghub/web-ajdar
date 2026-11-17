@@ -1,7 +1,18 @@
+import { relations } from "drizzle-orm";
 import { index, pgEnum, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
-import { user } from "./auth";
+import { staff } from "./staff";
 
 export const newsStatus = pgEnum("news_status", ["draft", "published", "archived"]);
+
+export const category = pgTable("categories", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  createdAt: timestamp("createdAt", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+});
 
 export const news = pgTable(
   "news",
@@ -10,12 +21,15 @@ export const news = pgTable(
     title: text("title").notNull(),
     slug: text("slug").notNull().unique(),
     summary: text("summary"),
+    categoryId: uuid("categoryId")
+      .notNull()
+      .references(() => category.id),
     content: text("content").notNull(),
     coverImageUrl: text("coverImageUrl"),
     coverImageAlt: text("coverImageAlt"),
     status: newsStatus("status").notNull().default("draft"),
     publishedAt: timestamp("publishedAt", { withTimezone: true }),
-    authorId: text("authorId").references(() => user.id, {
+    authorId: uuid("authorId").references(() => staff.id, {
       onDelete: "set null",
     }),
     createdAt: timestamp("createdAt", { withTimezone: true }).notNull().defaultNow(),
@@ -29,3 +43,22 @@ export const news = pgTable(
     index("news_authorId_idx").on(table.authorId),
   ],
 );
+
+export const newsRelations = relations(news, ({ one }) => ({
+  category: one(category, {
+    fields: [news.categoryId],
+    references: [category.id],
+  }),
+  author: one(staff, {
+    fields: [news.authorId],
+    references: [staff.id],
+  }),
+}));
+
+export const categoryRelations = relations(category, ({ many }) => ({
+  news: many(news),
+}));
+
+export const staffRelations = relations(staff, ({ many }) => ({
+  news: many(news),
+}));

@@ -10,6 +10,7 @@
   --color-title: var(--title);
   --color-text-secondary: var(--text-secondary);
   --color-blurple: var(--blurple);
+  --color-unog-blue: var(--unog-blue);
   --color-terminal-black: var(--terminal-black);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -60,6 +61,7 @@
   --title: #1c1b2e;
   --text-secondary: #242424;
   --blurple: oklch(0.5774 0.2091 273.85);
+  --unog-blue: #0090c6;
   --terminal-black: oklch(0.2331 0.0363 285.62);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
