@@ -1,21 +1,33 @@
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+"use client";
 
-export function FilterSidebar() {
+import { FilterControls, type FilterControlValue } from "@/components/filters/filter-controls";
+import { Button } from "@/components/ui/button";
+import type { FilterDescriptor } from "@/lib/filters";
+
+export function FilterSidebar({
+  definitions,
+  values,
+  onChange,
+  onReset,
+  hasFilters,
+}: {
+  definitions: FilterDescriptor[];
+  values: Record<string, FilterControlValue>;
+  onChange: (key: string, value: FilterControlValue) => void;
+  onReset: () => void;
+  hasFilters: boolean;
+}) {
   return (
-    <div className="rounded-lg bg-[#F6F6F8] p-5 space-y-6">
-      <h3 className="font-bold text-3xl">Bülten Arşivi</h3>
+    <aside aria-label="Bülten filtreleri" className="h-fit space-y-6 rounded-xl bg-[#F6F6F8] p-5">
+      <h1 className="text-2xl font-bold">Bülten Arşivi</h1>
 
-      <Input placeholder="Bültende ara..." />
+      <FilterControls definitions={definitions} values={values} onChange={onChange} />
 
-      <div>
-        <label className="text-unog-blue font-bold">Kategoriler</label>
-
-        <div className="flex flex-row gap-1 items-center">
-          <Checkbox checked />
-          <label className="font-semibold text-unog-blue text-sm">Tümü</label>
-        </div>
-      </div>
-    </div>
+      {hasFilters && (
+        <Button type="button" variant="outline" className="w-full" onClick={onReset}>
+          Filtreleri temizle
+        </Button>
+      )}
+    </aside>
   );
 }

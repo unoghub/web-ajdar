@@ -1,9 +1,18 @@
 import { db } from "@/db";
-import { news } from "@/db/schema";
+import { category, news } from "@/db/schema";
+import { resolveFilterDefinitions } from "@/lib/filters";
 import { auth } from "@/lib/auth";
 import { ORPCError, os } from "@orpc/server";
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, isNotNull } from "drizzle-orm";
 import * as v from "valibot";
+import {
+  compilePublishedNewsFilters,
+  newsSorting,
+  publicationYear,
+  publishedNewsFilters,
+  publishedNewsInputSchema,
+  publishedNewsOrder,
+} from "./news-filters";
 
 const procedure = os.$context<{ headers: Headers }>();
 
@@ -82,7 +91,32 @@ export const newsRouter = {
     return entry;
   }),
 
-  listPublished: procedure.handler(async () => {
+  getPublishedFilters: procedure.handler(async () => {
+    const [categories, years] = await Promise.all([
+      db
+        .select({ value: category.id, label: category.name, count: count(news.id) })
+        .from(category)
+        .innerJoin(news, eq(news.categoryId, category.id))
+        .where(eq(news.status, "published"))
+        .groupBy(category.id, category.name)
+        .orderBy(asc(category.name), asc(category.id)),
+      db
+        .selectDistinct({ year: publicationYear })
+        .from(news)
+        .where(and(eq(news.status, "published"), isNotNull(news.publishedAt)))
+        .orderBy(desc(publicationYear)),
+    ]);
+    return {
+      filters: await resolveFilterDefinitions(publishedNewsFilters, {
+        categories,
+        years: years.map(({ year }) => ({ value: String(year), label: String(year) })),
+      }),
+      sorting: newsSorting,
+    };
+  }),
+
+  listPublished: procedure.input(publishedNewsInputSchema).handler(async ({ input }) => {
+    const condition = await compilePublishedNewsFilters(input?.filters ?? {});
     return db
       .select({
         id: news.id,
@@ -94,8 +128,8 @@ export const newsRouter = {
         publishedAt: news.publishedAt,
       })
       .from(news)
-      .where(eq(news.status, "published"))
-      .orderBy(desc(news.publishedAt));
+      .where(and(eq(news.status, "published"), condition))
+      .orderBy(...publishedNewsOrder(input?.sort ?? newsSorting.defaultValue));
   }),
 
   getPublished: procedure.input(v.string()).handler(async ({ input }) => {
@@ -117,7 +151,7 @@ export const newsRouter = {
   }),
 
   create: procedure.input(createNewsSchema).handler(async ({ input, context }) => {
-    const authorId = await requireUserId(context.headers);
+    const createdById = await requireUserId(context.headers);
     const status = input.status ?? "draft";
 
     try {
@@ -132,7 +166,7 @@ export const newsRouter = {
           coverImageAlt: input.coverImageAlt,
           status,
           publishedAt: status === "published" ? new Date() : null,
-          authorId,
+          createdById,
         })
         .returning();
 
