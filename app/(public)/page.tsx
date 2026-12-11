@@ -1,5 +1,6 @@
 import { AboutSection } from "@/components/about";
 import { HeroSection } from "@/components/hero";
+import { SponsorsSection } from "@/components/sponsors-section";
 import { SupportUs } from "@/components/support-us";
 import { UpcomingEvents } from "@/components/upcoming-events";
 
@@ -12,6 +13,7 @@ export default function Home() {
       <AboutSection />
       <UpcomingEvents />
       <SupportUs />
+      <SponsorsSection />
     </div>
   );
 }
