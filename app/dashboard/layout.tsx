@@ -1,6 +1,7 @@
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { NavigationList } from "./_components/NavigationList";
+import { UserMenu } from "./_components/UserMenu";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
@@ -21,6 +22,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <SidebarTrigger aria-label="Menüyü aç veya kapat" />
 
           <NavigationList />
+          <UserMenu name={session.user.name} image={session.user.image} />
         </header>
         {children}
       </SidebarInset>
