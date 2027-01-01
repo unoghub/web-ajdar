@@ -6,8 +6,8 @@ import {
   ColorPicker,
   ColorPickerArea,
   ColorPickerAreaThumb,
-  ColorPickerChannelInput,
   ColorPickerContent,
+  ColorPickerInput,
   ColorPickerPopover,
   ColorPickerSlider,
   ColorPickerSliderThumb,
@@ -77,19 +77,7 @@ export function Color({ label, value, onChange }: FieldProps<string>) {
               <ColorPickerSliderThumb aria-label="Renk tonu" />
             </ColorPickerSlider>
 
-            <div className="grid grid-cols-3 gap-2">
-              <ColorPickerChannelInput channel="hue" aria-label="Renk tonu" title="Renk tonu (°)" />
-              <ColorPickerChannelInput
-                channel="saturation"
-                aria-label="Doygunluk"
-                title="Doygunluk (%)"
-              />
-              <ColorPickerChannelInput
-                channel="lightness"
-                aria-label="Açıklık"
-                title="Açıklık (%)"
-              />
-            </div>
+            <ColorPickerInput aria-label="HEX renk kodu" className="font-mono uppercase" />
           </ColorPickerContent>
         </ColorPickerPopover>
       </ColorPicker>
