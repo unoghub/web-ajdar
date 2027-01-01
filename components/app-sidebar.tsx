@@ -59,7 +59,7 @@ export async function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton>
+            <SidebarMenuButton render={<Link href="/dashboard/settings/general" />}>
               <HugeiconsIcon strokeWidth={2} icon={Settings01Icon} />
               Ayarlar
             </SidebarMenuButton>
