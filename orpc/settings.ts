@@ -1,0 +1,19 @@
+import { db } from "@/db";
+import { siteSettings } from "@/db/schema";
+import { defaultSocialLinks, socialLinksSchema } from "@/lib/social-links";
+import { procedure, protectedProcedure } from "./procedure";
+
+export const settingsRouter = {
+  getSocialLinks: procedure
+    .output(socialLinksSchema)
+    .handler(async () => (await db.query.siteSettings.findFirst()) ?? defaultSocialLinks),
+
+  updateSocialLinks: protectedProcedure.input(socialLinksSchema).handler(async ({ input }) => {
+    await db
+      .insert(siteSettings)
+      .values(input)
+      .onConflictDoUpdate({ target: siteSettings.id, set: input });
+
+    return input;
+  }),
+};

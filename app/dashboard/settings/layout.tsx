@@ -7,13 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useBreadcrumb } from "@/hooks/use-breadcrumb";
 
-const tabs = [
-  { segment: "general", label: "Genel" },
-  { segment: "members", label: "Üyeler", disabled: true },
-  { segment: "roles", label: "Roller", disabled: true },
-  { segment: "security", label: "Güvenlik", disabled: true },
-  { segment: "notifications", label: "Bildirimler", disabled: true },
-];
+const tabs = [{ segment: "general", label: "Genel" }];
 
 export default function SettingsLayout({ children }: LayoutProps<"/dashboard/settings">) {
   const segment = useSelectedLayoutSegment();
@@ -22,7 +16,9 @@ export default function SettingsLayout({ children }: LayoutProps<"/dashboard/set
 
   useLayoutEffect(() => {
     if (!activeTab) return;
+
     setBreadcrumb([{ label: "Ayarlar" }, { label: activeTab.label }]);
+
     return () => setBreadcrumb([]);
   }, [activeTab, setBreadcrumb]);
 
@@ -31,12 +27,8 @@ export default function SettingsLayout({ children }: LayoutProps<"/dashboard/set
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <h1 className="text-xl font-semibold tracking-tight">Site ayarları</h1>
-          <p className="text-sm text-muted-foreground">ÜNOG web sitesi</p>
         </div>
         <div className="flex gap-2">
-          <Button type="reset" form="settings-form" variant="outline" className="rounded-lg">
-            Vazgeç
-          </Button>
           <Button type="submit" form="settings-form" className="rounded-lg">
             Değişiklikleri kaydet
           </Button>
@@ -50,12 +42,10 @@ export default function SettingsLayout({ children }: LayoutProps<"/dashboard/set
               <TabsTrigger
                 key={tab.segment}
                 value={tab.segment}
-                disabled={tab.disabled}
                 nativeButton={false}
                 render={
                   <Link
                     href={`/dashboard/settings/${tab.segment}`}
-                    prefetch={tab.disabled ? false : null}
                     aria-current={tab === activeTab ? "page" : undefined}
                   />
                 }

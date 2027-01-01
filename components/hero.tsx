@@ -1,12 +1,12 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { StyledButton } from "./styled-button";
-import { StatsTerminal } from "./stats-terminal";
+import type { SocialLinks } from "@/lib/social-links";
 import Link from "next/link";
 
 const SOCIAL_LINKS = [
   {
-    href: "https://www.instagram.com/unoghub/",
+    name: "instagram",
     icon: "/assets/instagram.svg",
     colors: {
       background: "#F258CB",
@@ -26,7 +26,7 @@ const SOCIAL_LINKS = [
   //   },
   // },
   {
-    href: "https://tr.linkedin.com/company/unoghub",
+    name: "linkedin",
     icon: "/assets/linkedin.svg",
     colors: {
       background: "#5893F2",
@@ -36,7 +36,7 @@ const SOCIAL_LINKS = [
     },
   },
   {
-    href: "https://www.youtube.com/@unoghub",
+    name: "youtube",
     icon: "/assets/youtube.svg",
     colors: {
       background: "#F2585B",
@@ -45,9 +45,9 @@ const SOCIAL_LINKS = [
       insetShadow: "#CC3B3D",
     },
   },
-];
+] as const;
 
-export function HeroSection() {
+export function HeroSection({ links }: { links: SocialLinks }) {
   const t = useTranslations("Hero");
 
   return (
@@ -78,7 +78,7 @@ export function HeroSection() {
               })}
             </p>
             <div className="flex flex-col items-center justify-center gap-8 lg:items-start">
-              <Link href="https://discord.gg/z2mQmqufWq">
+              <Link href={links.discord}>
                 <StyledButton
                   className="h-18 w-full lg:w-60"
                   icon={
@@ -90,13 +90,12 @@ export function HeroSection() {
               </Link>
 
               <div className="grid grid-cols-4 gap-4">
-                {SOCIAL_LINKS.map((link, index) => (
-                  <Link href={link.href}>
+                {SOCIAL_LINKS.map((link) => (
+                  <Link key={link.name} href={links[link.name]}>
                     <StyledButton
-                      key={index}
                       colors={link.colors}
                       className="size-16"
-                      icon={<Image src={link.icon} width={39} height={39} alt="sociallogo" />}
+                      icon={<Image src={link.icon} width={39} height={39} alt={link.name} />}
                     />
                   </Link>
                 ))}
