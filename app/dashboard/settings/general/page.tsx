@@ -1,6 +1,8 @@
 import { client } from "@/lib/orpc.server";
-import { SocialLinksForm } from "./_components/SocialLinksForm";
+import { GeneralSettingsForm } from "./_components/GeneralSettingsForm";
 
-export default async function GeneralSettings() {
-  return <SocialLinksForm initialLinks={await client.settingsRouter.getSocialLinks()} />;
+export default async function GeneralSettingsPage() {
+  const settings = await client.settingsRouter.getGeneralSettings();
+
+  return <GeneralSettingsForm initialSettings={settings} />;
 }

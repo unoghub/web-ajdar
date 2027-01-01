@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { check, pgTable, smallint, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, check, pgTable, smallint, text, timestamp } from "drizzle-orm/pg-core";
 
 export const siteSettings = pgTable(
   "site_settings",
@@ -10,6 +10,8 @@ export const siteSettings = pgTable(
     youtube: text("youtube").notNull(),
     linkedin: text("linkedin").notNull(),
     patreon: text("patreon").notNull(),
+    volunteerForm: text("volunteerForm").notNull().default(""),
+    volunteerRecruitment: boolean("volunteerRecruitment").notNull().default(false),
     updatedAt: timestamp("updatedAt", { withTimezone: true })
       .notNull()
       .defaultNow()

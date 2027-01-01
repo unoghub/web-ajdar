@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { StyledButton } from "./styled-button";
-import type { SocialLinks } from "@/lib/social-links";
+import type { GeneralSettings } from "@/lib/general-settings";
 import Link from "next/link";
 
 const SOCIAL_LINKS = [
@@ -47,7 +47,7 @@ const SOCIAL_LINKS = [
   },
 ] as const;
 
-export function HeroSection({ links }: { links: SocialLinks }) {
+export function HeroSection({ links }: { links: GeneralSettings }) {
   const t = useTranslations("Hero");
 
   return (

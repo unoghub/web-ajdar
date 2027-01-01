@@ -1,23 +1,25 @@
 import { db } from "@/db";
 import { siteSettings, sponsors } from "@/db/schema";
-import { defaultSocialLinks, socialLinksSchema } from "@/lib/social-links";
+import { defaultGeneralSettings, generalSettingsSchema } from "@/lib/general-settings";
 import { sponsorsSchema } from "@/lib/sponsors";
 import { eq, inArray } from "drizzle-orm";
 import { procedure, protectedProcedure } from "./procedure";
 
 export const settingsRouter = {
-  getSocialLinks: procedure
-    .output(socialLinksSchema)
-    .handler(async () => (await db.query.siteSettings.findFirst()) ?? defaultSocialLinks),
-
-  updateSocialLinks: protectedProcedure.input(socialLinksSchema).handler(async ({ input }) => {
-    await db
-      .insert(siteSettings)
-      .values(input)
-      .onConflictDoUpdate({ target: siteSettings.id, set: input });
-
-    return input;
+  getGeneralSettings: procedure.output(generalSettingsSchema).handler(async () => {
+    return (await db.query.siteSettings.findFirst()) ?? defaultGeneralSettings;
   }),
+
+  updateGeneralSettings: protectedProcedure
+    .input(generalSettingsSchema)
+    .handler(async ({ input }) => {
+      await db
+        .insert(siteSettings)
+        .values(input)
+        .onConflictDoUpdate({ target: siteSettings.id, set: input });
+
+      return input;
+    }),
 
   getSponsors: procedure
     .output(sponsorsSchema.entries.sponsors)

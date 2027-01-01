@@ -6,20 +6,20 @@ import { UpcomingEvents } from "@/components/upcoming-events";
 import { client } from "@/lib/orpc.server";
 
 export default async function Home() {
-  const [links, sponsors] = await Promise.all([
-    client.settingsRouter.getSocialLinks(),
+  const [settings, sponsors] = await Promise.all([
+    client.settingsRouter.getGeneralSettings(),
     client.settingsRouter.getSponsors(),
   ]);
 
   return (
     <div>
       <div className="bg-[linear-gradient(100.29deg,rgba(137,255,150,0.06)_0.21%,rgba(139,189,255,0.06)_45.91%,rgba(173,148,255,0.06)_87.43%)]">
-        <HeroSection links={links} />
+        <HeroSection links={settings} />
       </div>
       <AboutSection />
       <UpcomingEvents />
-      <SupportUs patreonUrl={links.patreon} />
-      <SponsorsSection sponsors={sponsors} discordUrl={links.discord} />
+      <SupportUs patreonUrl={settings.patreon} />
+      <SponsorsSection sponsors={sponsors} discordUrl={settings.discord} />
     </div>
   );
 }
