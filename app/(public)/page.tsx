@@ -6,7 +6,10 @@ import { UpcomingEvents } from "@/components/upcoming-events";
 import { client } from "@/lib/orpc.server";
 
 export default async function Home() {
-  const links = await client.settingsRouter.getSocialLinks();
+  const [links, sponsors] = await Promise.all([
+    client.settingsRouter.getSocialLinks(),
+    client.settingsRouter.getSponsors(),
+  ]);
 
   return (
     <div>
@@ -16,7 +19,7 @@ export default async function Home() {
       <AboutSection />
       <UpcomingEvents />
       <SupportUs patreonUrl={links.patreon} />
-      <SponsorsSection />
+      <SponsorsSection sponsors={sponsors} discordUrl={links.discord} />
     </div>
   );
 }

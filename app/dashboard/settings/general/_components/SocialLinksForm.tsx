@@ -1,7 +1,7 @@
 "use client";
 
 import { Field, Form, reset, useForm } from "@formisch/react";
-import { useRouter } from "next/navigation";
+import type { SyntheticEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { client } from "@/lib/orpc";
 import { socialLinksSchema, type SocialLinks } from "@/lib/social-links";
@@ -19,6 +19,11 @@ const fields = [
 export function SocialLinksForm({ initialLinks }: { initialLinks: SocialLinks }) {
   const form = useForm({ schema: socialLinksSchema, initialInput: initialLinks });
 
+  function handleReset(event: SyntheticEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!form.isSubmitting) reset(form);
+  }
+
   async function handleSubmit(values: SocialLinks) {
     const updated = await client.settingsRouter.updateSocialLinks(values);
     reset(form, { initialInput: updated });
@@ -30,7 +35,7 @@ export function SocialLinksForm({ initialLinks }: { initialLinks: SocialLinks })
   }
 
   return (
-    <Form of={form} id="settings-form" onSubmit={handleSubmit}>
+    <Form of={form} id="settings-form" onSubmit={handleSubmit} onReset={handleReset}>
       <SettingsSection
         title="Sosyal medya"
         description="Sitede gösterilen sosyal medya bağlantıları."

@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useBreadcrumb } from "@/hooks/use-breadcrumb";
 
-const tabs = [{ segment: "general", label: "Genel" }];
+const tabs = [
+  { segment: "general", label: "Genel" },
+  { segment: "sponsors", label: "Sponsorlar" },
+];
 
 export default function SettingsLayout({ children }: LayoutProps<"/dashboard/settings">) {
   const segment = useSelectedLayoutSegment();
@@ -29,6 +32,9 @@ export default function SettingsLayout({ children }: LayoutProps<"/dashboard/set
           <h1 className="text-xl font-semibold tracking-tight">Site ayarları</h1>
         </div>
         <div className="flex gap-2">
+          <Button type="reset" form="settings-form" variant="outline" className="rounded-lg">
+            Sıfırla
+          </Button>
           <Button type="submit" form="settings-form" className="rounded-lg">
             Değişiklikleri kaydet
           </Button>

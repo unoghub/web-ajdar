@@ -64,6 +64,13 @@
       "when": 1798786419201,
       "tag": "0008_site_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798788085527,
+      "tag": "0009_sponsors",
+      "breakpoints": true
     }
   ]
 }

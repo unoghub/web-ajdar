@@ -1,6 +1,8 @@
 import { db } from "@/db";
-import { siteSettings } from "@/db/schema";
+import { siteSettings, sponsors } from "@/db/schema";
 import { defaultSocialLinks, socialLinksSchema } from "@/lib/social-links";
+import { sponsorsSchema } from "@/lib/sponsors";
+import { eq, inArray } from "drizzle-orm";
 import { procedure, protectedProcedure } from "./procedure";
 
 export const settingsRouter = {
@@ -16,4 +18,30 @@ export const settingsRouter = {
 
     return input;
   }),
+
+  getSponsors: procedure
+    .output(sponsorsSchema.entries.sponsors)
+    .handler(async () => db.select().from(sponsors).orderBy(sponsors.position)),
+
+  updateSponsors: protectedProcedure
+    .input(sponsorsSchema)
+    .output(sponsorsSchema)
+    .handler(async ({ input }) => {
+      return db.transaction(async (tx) => {
+        if (input.removedIds?.length) {
+          await tx.delete(sponsors).where(inArray(sponsors.id, input.removedIds));
+        }
+
+        for (const [position, { id, ...sponsor }] of input.sponsors.entries()) {
+          const values = { ...sponsor, position };
+          if (id) {
+            await tx.update(sponsors).set(values).where(eq(sponsors.id, id));
+          } else {
+            await tx.insert(sponsors).values(values);
+          }
+        }
+
+        return { sponsors: await tx.select().from(sponsors).orderBy(sponsors.position) };
+      });
+    }),
 };
