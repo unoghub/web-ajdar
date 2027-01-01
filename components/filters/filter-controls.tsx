@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import type { FilterDescriptor } from "@/lib/filters";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
 
 export type FilterControlValue = string | string[] | undefined;
 export type FilterControlProps = {
@@ -102,25 +103,30 @@ function MultiSelectControl({ definition, value, onChange }: FilterControlProps)
 
 function SingleSelectControl({ definition, value, onChange }: FilterControlProps) {
   const id = useId();
+  definition.options?.push({ label: "Tümü", value: "" });
 
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="block font-semibold text-unog-blue">
         {definition.label}
       </label>
-      <select
+      <Select
         id={id}
         value={typeof value === "string" ? value : ""}
-        onChange={(event) => onChange(event.target.value || undefined)}
-        className="h-10 w-full rounded-xl border border-border bg-background px-3 text-sm focus-visible:outline-2 focus-visible:outline-unog-blue"
+        onValueChange={(event) => onChange(event || undefined)}
+        items={definition.options}
       >
-        <option value="">Tümü</option>
-        {definition.options?.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        <SelectTrigger className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {definition.options?.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {definition.description && (
         <p className="text-sm text-muted-foreground">{definition.description}</p>
       )}
