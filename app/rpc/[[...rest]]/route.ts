@@ -1,8 +1,10 @@
 import { router } from "@/orpc";
+import { RateLimitHandlerPlugin } from "@orpc/ratelimit";
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 
 const handler = new RPCHandler(router, {
+  plugins: [new RateLimitHandlerPlugin()],
   interceptors: [
     onError((error) => {
       console.error(error);

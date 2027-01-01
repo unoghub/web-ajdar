@@ -1,11 +1,18 @@
 import { db } from "@/db";
-import { news } from "@/db/schema";
-import { auth } from "@/lib/auth";
-import { ORPCError, os } from "@orpc/server";
-import { and, desc, eq } from "drizzle-orm";
+import { category, news } from "@/db/schema";
+import { resolveFilterDefinitions } from "@/lib/filters";
+import { ORPCError } from "@orpc/server";
+import { and, asc, count, desc, eq, isNotNull } from "drizzle-orm";
 import * as v from "valibot";
-
-const procedure = os.$context<{ headers: Headers }>();
+import {
+  compilePublishedNewsFilters,
+  newsSorting,
+  publicationYear,
+  publishedNewsFilters,
+  publishedNewsInputSchema,
+  publishedNewsOrder,
+} from "./news-filters";
+import { procedure, protectedProcedure } from "./procedure";
 
 const titleSchema = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(200));
 const slugSchema = v.pipe(
@@ -44,14 +51,6 @@ const updateNewsSchema = v.object({
   status: v.optional(statusSchema),
 });
 
-async function requireUserId(requestHeaders: Headers) {
-  const session = await auth.api.getSession({ headers: requestHeaders });
-  if (!session?.user) {
-    throw new ORPCError("UNAUTHORIZED", { message: "Oturum açmanız gerekiyor." });
-  }
-  return session.user.id;
-}
-
 function serializeContent(content: v.InferOutput<typeof contentSchema>) {
   const serialized = JSON.stringify(content);
   if (serialized.length > 200_000) {
@@ -68,21 +67,38 @@ function rethrowSlugConflict(error: unknown): never {
 }
 
 export const newsRouter = {
-  list: procedure.handler(async ({ context }) => {
-    await requireUserId(context.headers);
-    const list = await db.select().from(news);
+  list: protectedProcedure.handler(async () => db.select().from(news)),
 
-    return list;
+  get: protectedProcedure
+    .input(v.string())
+    .handler(async ({ input }) => db.select().from(news).where(eq(news.slug, input))),
+
+  getPublishedFilters: procedure.handler(async () => {
+    const [categories, years] = await Promise.all([
+      db
+        .select({ value: category.id, label: category.name, count: count(news.id) })
+        .from(category)
+        .innerJoin(news, eq(news.categoryId, category.id))
+        .where(eq(news.status, "published"))
+        .groupBy(category.id, category.name)
+        .orderBy(asc(category.name), asc(category.id)),
+      db
+        .selectDistinct({ year: publicationYear })
+        .from(news)
+        .where(and(eq(news.status, "published"), isNotNull(news.publishedAt)))
+        .orderBy(desc(publicationYear)),
+    ]);
+    return {
+      filters: await resolveFilterDefinitions(publishedNewsFilters, {
+        categories,
+        years: years.map(({ year }) => ({ value: String(year), label: String(year) })),
+      }),
+      sorting: newsSorting,
+    };
   }),
 
-  get: procedure.input(v.string()).handler(async ({ input, context }) => {
-    await requireUserId(context.headers);
-    const entry = await db.select().from(news).where(eq(news.slug, input));
-
-    return entry;
-  }),
-
-  listPublished: procedure.handler(async () => {
+  listPublished: procedure.input(publishedNewsInputSchema).handler(async ({ input }) => {
+    const condition = await compilePublishedNewsFilters(input?.filters ?? {});
     return db
       .select({
         id: news.id,
@@ -94,8 +110,8 @@ export const newsRouter = {
         publishedAt: news.publishedAt,
       })
       .from(news)
-      .where(eq(news.status, "published"))
-      .orderBy(desc(news.publishedAt));
+      .where(and(eq(news.status, "published"), condition))
+      .orderBy(...publishedNewsOrder(input?.sort ?? newsSorting.defaultValue));
   }),
 
   getPublished: procedure.input(v.string()).handler(async ({ input }) => {
@@ -116,8 +132,7 @@ export const newsRouter = {
     return entry ?? null;
   }),
 
-  create: procedure.input(createNewsSchema).handler(async ({ input, context }) => {
-    const authorId = await requireUserId(context.headers);
+  create: protectedProcedure.input(createNewsSchema).handler(async ({ input, context }) => {
     const status = input.status ?? "draft";
 
     try {
@@ -132,7 +147,7 @@ export const newsRouter = {
           coverImageAlt: input.coverImageAlt,
           status,
           publishedAt: status === "published" ? new Date() : null,
-          authorId,
+          createdById: context.userId,
         })
         .returning();
 
@@ -142,8 +157,7 @@ export const newsRouter = {
     }
   }),
 
-  update: procedure.input(updateNewsSchema).handler(async ({ input, context }) => {
-    await requireUserId(context.headers);
+  update: protectedProcedure.input(updateNewsSchema).handler(async ({ input }) => {
     const { id, ...changes } = input;
     if (Object.values(changes).every((value) => value === undefined)) {
       throw new ORPCError("BAD_REQUEST", { message: "Güncellenecek alan belirtilmedi." });

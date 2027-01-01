@@ -15,6 +15,8 @@ import Image from "next/image";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { Home01Icon, NewspaperIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 
 export async function AppSidebar() {
   const session = await auth.api.getSession({
@@ -24,7 +26,7 @@ export async function AppSidebar() {
   if (!session) return;
 
   return (
-    <Sidebar>
+    <Sidebar variant="inset">
       <SidebarHeader className="flex items-center justify-center">
         <Image
           src="/assets/logo.svg"
@@ -40,13 +42,13 @@ export async function AppSidebar() {
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton render={<Link href="/dashboard" />}>
-                  <LayoutDashboard />
-                  <span>Dashboard</span>
+                  <HugeiconsIcon strokeWidth={2} icon={Home01Icon} />
+                  <span>Anasayfa</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
               <SidebarMenuItem>
                 <SidebarMenuButton render={<Link href="/dashboard/news" />}>
-                  <Newspaper />
+                  <HugeiconsIcon strokeWidth={2} icon={NewspaperIcon} />
                   <span>Bülten</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
@@ -57,12 +59,9 @@ export async function AppSidebar() {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton>
-              <Avatar>
-                <AvatarImage src={session.user.image || ""} />
-                <AvatarFallback>{session.user.name[0]}</AvatarFallback>
-              </Avatar>
-              {session.user.name}
+            <SidebarMenuButton render={<Link href="/dashboard/settings/general" />}>
+              <HugeiconsIcon strokeWidth={2} icon={Settings01Icon} />
+              Ayarlar
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

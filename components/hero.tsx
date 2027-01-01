@@ -1,11 +1,12 @@
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { StyledButton } from "./styled-button";
-import { StatsTerminal } from "./stats-terminal";
+import type { GeneralSettings } from "@/lib/general-settings";
+import Link from "next/link";
 
 const SOCIAL_LINKS = [
   {
-    href: "#",
+    name: "instagram",
     icon: "/assets/instagram.svg",
     colors: {
       background: "#F258CB",
@@ -14,18 +15,18 @@ const SOCIAL_LINKS = [
       insetShadow: "#CC3BA5",
     },
   },
+  // {
+  //   href: "#",
+  //   icon: "/assets/iks.svg",
+  //   colors: {
+  //     background: "#282828",
+  //     foreground: "#fff",
+  //     shadow: "#000000",
+  //     insetShadow: "#000000",
+  //   },
+  // },
   {
-    href: "#",
-    icon: "/assets/iks.svg",
-    colors: {
-      background: "#282828",
-      foreground: "#fff",
-      shadow: "#000000",
-      insetShadow: "#000000",
-    },
-  },
-  {
-    href: "#",
+    name: "linkedin",
     icon: "/assets/linkedin.svg",
     colors: {
       background: "#5893F2",
@@ -35,7 +36,7 @@ const SOCIAL_LINKS = [
     },
   },
   {
-    href: "#",
+    name: "youtube",
     icon: "/assets/youtube.svg",
     colors: {
       background: "#F2585B",
@@ -44,9 +45,9 @@ const SOCIAL_LINKS = [
       insetShadow: "#CC3B3D",
     },
   },
-];
+] as const;
 
-export function HeroSection() {
+export function HeroSection({ links }: { links: GeneralSettings }) {
   const t = useTranslations("Hero");
 
   return (
@@ -77,21 +78,26 @@ export function HeroSection() {
               })}
             </p>
             <div className="flex flex-col items-center justify-center gap-8 lg:items-start">
-              <StyledButton
-                className="h-18 w-full lg:w-60"
-                icon={<Image src="/assets/discord.svg" width={24} height={24} alt="discordlogo" />}
-              >
-                {t("joinDiscord")}
-              </StyledButton>
+              <Link href={links.discord}>
+                <StyledButton
+                  className="h-18 w-full lg:w-60"
+                  icon={
+                    <Image src="/assets/discord.svg" width={24} height={24} alt="discordlogo" />
+                  }
+                >
+                  {t("joinDiscord")}
+                </StyledButton>
+              </Link>
 
               <div className="grid grid-cols-4 gap-4">
-                {SOCIAL_LINKS.map((link, index) => (
-                  <StyledButton
-                    key={index}
-                    colors={link.colors}
-                    className="size-16"
-                    icon={<Image src={link.icon} width={39} height={39} alt="sociallogo" />}
-                  />
+                {SOCIAL_LINKS.map((link) => (
+                  <Link key={link.name} href={links[link.name]}>
+                    <StyledButton
+                      colors={link.colors}
+                      className="size-16"
+                      icon={<Image src={link.icon} width={39} height={39} alt={link.name} />}
+                    />
+                  </Link>
                 ))}
               </div>
             </div>
