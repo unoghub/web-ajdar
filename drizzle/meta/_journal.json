@@ -57,6 +57,34 @@
       "when": 1794981108851,
       "tag": "0007_huge_george_stacy",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798786419201,
+      "tag": "0008_site_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798788085527,
+      "tag": "0009_sponsors",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798801868016,
+      "tag": "0010_ambitious_texas_twister",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798811565000,
+      "tag": "0011_general_settings_defaults",
+      "breakpoints": true
     }
   ]
 }

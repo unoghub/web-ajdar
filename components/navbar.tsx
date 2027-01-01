@@ -15,7 +15,7 @@ const LINKS = [
   { label: "contact", href: "#" },
 ] as const;
 
-export function Navbar() {
+export function Navbar({ volunteerUrl }: { volunteerUrl?: string }) {
   const t = useTranslations("Navbar");
   const pathname = usePathname();
 
@@ -52,9 +52,15 @@ export function Navbar() {
             })}
           </div>
 
-          <Button className="h-[30px] min-w-[106px] cursor-pointer rounded-xl bg-[#0090C6] px-3 text-base font-semibold hover:bg-[#0090C6]/80">
-            GÖNÜLLÜ OL
-          </Button>
+          {volunteerUrl && (
+            <Button
+              nativeButton={false}
+              render={<a href={volunteerUrl} target="_blank" rel="noopener noreferrer" />}
+              className="h-[30px] min-w-[106px] cursor-pointer rounded-xl bg-[#0090C6] px-3 text-base font-semibold hover:bg-[#0090C6]/80"
+            >
+              GÖNÜLLÜ OL
+            </Button>
+          )}
         </div>
 
         <div className="ml-auto flex flex-wrap items-center justify-end gap-4 border-l border-gray-900 pl-4 min-[1200px]:ml-6 min-[1200px]:flex-nowrap min-[1200px]:gap-5">

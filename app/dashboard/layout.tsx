@@ -1,5 +1,6 @@
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
+import { FeedbackDialog } from "./_components/FeedbackDialog";
 import { NavigationList } from "./_components/NavigationList";
 import { UserMenu } from "./_components/UserMenu";
 import { auth } from "@/lib/auth";
@@ -26,6 +27,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         </header>
         {children}
       </SidebarInset>
+      <FeedbackDialog />
     </SidebarProvider>
   );
 }

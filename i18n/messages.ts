@@ -20,6 +20,14 @@ const tr = {
     joinDiscord: "Discord'a Katıl",
     mascotAlt: "ÜNOG penguen maskotu",
   },
+  Sponsors: {
+    heading: "Etkinlik Sponsorlarımız",
+    invite: "Etkinliklerimize Sponsor Olun",
+    description: "ÜNOG etkinliklerine sponsor olmak için bizimle iletişime geçin.",
+    contact: "Discord’dan bize ulaşın",
+    visit: "Ziyaret Et",
+    visitLabel: "{name} sitesini ziyaret et",
+  },
   Stats: {
     active: "şu an aktif",
     online: "{count, number} geliştirici çevrimiçi",
@@ -68,6 +76,14 @@ const en = {
       "Chat, build a team, join events and develop games together. Whether you're just starting out or already experienced, you'll find a supportive community at <strong>ÜNOG</strong>.",
     joinDiscord: "Join Discord",
     mascotAlt: "ÜNOG penguin mascot",
+  },
+  Sponsors: {
+    heading: "Our Event Sponsors",
+    invite: "Sponsor Our Events",
+    description: "Get in touch to discuss sponsoring a ÜNOG event.",
+    contact: "Contact us on Discord",
+    visit: "Visit website",
+    visitLabel: "Visit the {name} website",
   },
   Stats: {
     active: "active now",

@@ -3,7 +3,7 @@ import { StyledButton } from "./styled-button";
 import { PatreonBlob } from "./ui/patreon-blob";
 import Link from "next/link";
 
-export function SupportUs() {
+export function SupportUs({ patreonUrl }: { patreonUrl: string }) {
   return (
     <div className="mx-17 max-w-480 flex items-center justify-between">
       <div className="flex flex-col gap-4">
@@ -15,7 +15,7 @@ export function SupportUs() {
           Etkinliklerimize sponsor olan kurumlardan Patreon'daki bireysel destekçilerimize kadar her
           bir iş birliği, bu topluluğun ücretsiz ve canlı kalmasını sağlıyor.
         </p>
-        <Link href="https://www.patreon.com/cw/unoghub">
+        <Link href={patreonUrl}>
           <StyledButton
             colors={{
               background: "#F69A31",
