@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { LayoutDashboard, Newspaper, User2 } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -14,9 +13,8 @@ import {
 import Image from "next/image";
 import { auth } from "@/lib/auth";
 import { headers } from "next/headers";
-import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Home01Icon, NewspaperIcon, Settings01Icon } from "@hugeicons/core-free-icons";
+import { Home01Icon, Image01Icon, NewspaperIcon, Settings01Icon } from "@hugeicons/core-free-icons";
 
 export async function AppSidebar() {
   const session = await auth.api.getSession({
@@ -50,6 +48,12 @@ export async function AppSidebar() {
                 <SidebarMenuButton render={<Link href="/dashboard/news" />}>
                   <HugeiconsIcon strokeWidth={2} icon={NewspaperIcon} />
                   <span>Bülten</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton render={<Link href="/dashboard/afisator" />}>
+                  <HugeiconsIcon strokeWidth={2} icon={Image01Icon} />
+                  <span>Afişatör</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
