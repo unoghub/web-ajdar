@@ -20,11 +20,6 @@ type Entries = Awaited<ReturnType<typeof client.newsRouter.listPublished>>;
 type Controls = Awaited<ReturnType<typeof client.newsRouter.getPublishedFilters>>;
 type Query = { filters: PublishedNewsFilterValues; sort: NewsSort };
 
-const dateFormatter = new Intl.DateTimeFormat("tr-TR", {
-  dateStyle: "long",
-  timeZone: "Europe/Istanbul",
-});
-
 export function NewsArchive({
   initialEntries,
   controls,
@@ -160,16 +155,18 @@ export function NewsArchive({
             {!error &&
               entries.map((entry) => (
                 <Link
+                  key={entry.id}
                   href={`/bulten/${encodeURIComponent(entry.slug)}`}
                   className="hover:-translate-y-1 transition-transform duration-200"
                 >
-                  <article key={entry.id} className="rounded-lg border border-border">
-                    <div>
+                  <article className="rounded-lg border border-border">
+                    {entry.coverImageUrl && (
                       <img
-                        src={entry.coverImageUrl ?? ""}
+                        src={entry.coverImageUrl}
+                        alt=""
                         className="max-h-60 w-full rounded-t-lg"
                       />
-                    </div>
+                    )}
                     <div className="bg-secondary hover:bg-secondary/50 rounded-b-lg p-2">
                       <h2 className="text-xl font-semibold">{entry.title}</h2>
                       {entry.summary && (

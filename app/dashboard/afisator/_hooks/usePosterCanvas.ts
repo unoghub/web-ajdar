@@ -22,6 +22,7 @@ export function usePosterCanvas() {
   const [ready, setReady] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [assetError, setAssetError] = useState(false);
+  const [overflow, setOverflow] = useState(false);
 
   useEffect(() => {
     const surface = canvas.current!;
@@ -40,8 +41,9 @@ export function usePosterCanvas() {
           frame = 0;
 
           try {
-            draw(usePosterStore.getState(), offset.current);
-            return true;
+            const fits = draw(usePosterStore.getState(), offset.current);
+            setOverflow(!fits);
+            return fits;
           } catch {
             setError("Afiş çizilemedi. Başka bir görsel deneyin.");
             return false;
@@ -211,6 +213,7 @@ export function usePosterCanvas() {
     saving,
     ready,
     assetError,
+    overflow,
     retry,
   };
 }

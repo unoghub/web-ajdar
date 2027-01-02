@@ -103,7 +103,7 @@ function MultiSelectControl({ definition, value, onChange }: FilterControlProps)
 
 function SingleSelectControl({ definition, value, onChange }: FilterControlProps) {
   const id = useId();
-  definition.options?.push({ label: "Tümü", value: "" });
+  const options = [{ label: "Tümü", value: "" }, ...(definition.options ?? [])];
 
   return (
     <div className="space-y-2">
@@ -114,13 +114,13 @@ function SingleSelectControl({ definition, value, onChange }: FilterControlProps
         id={id}
         value={typeof value === "string" ? value : ""}
         onValueChange={(event) => onChange(event || undefined)}
-        items={definition.options}
+        items={options}
       >
         <SelectTrigger className="w-full">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          {definition.options?.map((option) => (
+          {options.map((option) => (
             <SelectItem key={option.value} value={option.value}>
               {option.label}
             </SelectItem>

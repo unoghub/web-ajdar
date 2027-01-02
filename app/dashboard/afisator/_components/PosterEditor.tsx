@@ -37,7 +37,8 @@ export function PosterEditor() {
   const resetPoster = usePosterStore((state) => state.resetPoster);
 
   const preview = usePosterCanvas();
-  const canDownload = hasImage && preview.ready && !preview.loading && !preview.saving;
+  const canDownload =
+    hasImage && preview.ready && !preview.loading && !preview.saving && !preview.overflow;
 
   useLayoutEffect(() => {
     setBreadcrumb([{ label: "Anasayfa", href: "/dashboard" }, { label: "Afişatör" }]);
@@ -192,7 +193,7 @@ function PosterPreview({ preview }: PosterPreviewProps) {
         </CardFooter>
       )}
 
-      {(error || assetError) && (
+      {(error || assetError || preview.overflow) && (
         <CardContent>
           <Alert variant="destructive">
             <AlertDescription>
@@ -204,7 +205,8 @@ function PosterPreview({ preview }: PosterPreviewProps) {
                   </Button>
                 </>
               ) : (
-                error
+                error ||
+                "Açıklama afişe sığmıyor. İndirmek için metni kısaltın veya daha uzun bir afiş boyutu seçin."
               )}
             </AlertDescription>
           </Alert>

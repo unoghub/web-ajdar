@@ -1,6 +1,6 @@
 import { context, type Assets } from "./assets";
 import { crop, heights, type EventInfo, type Pan, type Poster, type Shadow } from "./model";
-import { balancedLines, dosis, textTools } from "./text";
+import { balancedLines, dosis, posterTitle, textTools } from "./text";
 
 function rgba(hex: string, alpha: number) {
   const n = parseInt(hex.slice(1), 16);
@@ -100,7 +100,7 @@ export function createRenderer(canvas: HTMLCanvasElement, assets: Assets) {
 
     ctx.clearRect(0, 0, 1080, height);
 
-    if (!image) return;
+    if (!image) return true;
 
     const frame = crop(image, height, state.zoom, pan);
     ctx.drawImage(image, frame.x, frame.y, frame.w, frame.h);
@@ -249,19 +249,28 @@ export function createRenderer(canvas: HTMLCanvasElement, assets: Assets) {
       ctx.stroke();
 
       const dateY = divider + 18;
+      picnicInfo(dateY);
+      logo(logoY);
+    }
+
+    function picnicInfo(dateY: number) {
       const cityY = dateY + 74;
       label((collab.date + " " + collab.time).trim(), 540, dateY, dosis(46, true), body);
 
       function city(x: number, name: string, venue: string, location: string) {
         label(name, x, cityY, "62px KGHappy", accent);
         const place = block(venue, location, (34 * 96) / 72, "location");
-        place.paint(x - place.width / 2, cityY + 62 + 25);
+        const scale = Math.min(1, 440 / place.width);
+        ctx.save();
+        ctx.translate(x, cityY + 62 + 25);
+        ctx.scale(scale, scale);
+        place.paint(-place.width / 2, 0);
+        ctx.restore();
       }
 
       city(1080 * 0.28, collab.city, collab.venue, collab.location);
 
       city(1080 * 0.72, collab.city2, collab.venue2, collab.location2);
-      logo(logoY);
     }
 
     function details() {
@@ -271,12 +280,13 @@ export function createRenderer(canvas: HTMLCanvasElement, assets: Assets) {
       ctx.fillStyle = rgba(desc.overlayColor, desc.opacity / 100);
       ctx.fillRect(0, 0, 1080, height);
 
-      const line = event.title.trim().toUpperCase().replace(/\s+/g, " ");
+      const line = posterTitle(event.title);
       const size = text.fitTitle([line], 1080 * 0.9, 1080 * 0.062, 1080 * 0.034);
       label(line, 540, 70, size + "px KGHappy", title);
 
-      const infoY = logoY - gap - bodySize * 2.08;
-      info(event, infoY);
+      const infoY = logoY - gap - (layout === "collab" ? 260 : bodySize * 2.08);
+      if (layout === "collab") picnicInfo(infoY);
+      else info(event, infoY);
 
       const top = 70 + size + 58;
       const available = Math.max(120, infoY - 65 - top);
@@ -284,6 +294,9 @@ export function createRenderer(canvas: HTMLCanvasElement, assets: Assets) {
       const y = top + Math.max(0, (available - paragraph.height) / 2);
 
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, top, 1080, available);
+      ctx.clip();
       ctx.textAlign = "left";
       ctx.textBaseline = "top";
       ctx.fillStyle = body.fill;
@@ -305,10 +318,11 @@ export function createRenderer(canvas: HTMLCanvasElement, assets: Assets) {
       ctx.restore();
 
       logo(logoY);
+      return !paragraph.overflow;
     }
 
-    if (page === 2) details();
-    else if (layout === "collab") picnicCover();
+    if (page === 2) return details();
+    if (layout === "collab") picnicCover();
     else {
       const top =
         standard.logoPos === "auto"
@@ -319,5 +333,6 @@ export function createRenderer(canvas: HTMLCanvasElement, assets: Assets) {
       logo(top ? gap : logoY);
       info(standard, heading(standard.title, top ? gap * 2 + logoHeight : gap, title) + gap);
     }
+    return true;
   };
 }

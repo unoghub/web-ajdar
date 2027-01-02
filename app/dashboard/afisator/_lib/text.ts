@@ -1,7 +1,11 @@
 import { paragraph, type Alignment } from "./format";
 
+export function posterTitle(text: string) {
+  return text.trim().toLocaleUpperCase("tr-TR").replace(/\s+/g, " ");
+}
+
 export function balancedLines(text: string) {
-  const words = text.trim().toUpperCase().split(/\s+/).filter(Boolean);
+  const words = posterTitle(text).split(" ");
   const title = words.join(" ");
   if (words.length <= 2) return [title];
 
@@ -62,13 +66,14 @@ export function textTools(ctx: CanvasRenderingContext2D) {
       .split("\n")
       .map((raw) => {
         const { align, body } = paragraph(raw);
-        const words = body.split("**").flatMap((part, index) =>
-          part
-            .trim()
-            .split(/\s+/)
-            .filter(Boolean)
-            .map((text) => ({ text, bold: index % 2 === 1 })),
-        );
+        let bold = false;
+        const words = (body.match(/\S+/g) ?? []).map((word) => {
+          const runs = word.split("**").map((text, index) => {
+            if (index) bold = !bold;
+            return { text, bold };
+          });
+          return runs.filter((run) => run.text);
+        });
         return { align, words, blank: !raw.trim() };
       });
 
@@ -79,18 +84,21 @@ export function textTools(ctx: CanvasRenderingContext2D) {
         let line: Line = { align, width: 0, items: [] };
 
         for (const word of words) {
-          const font = dosis(size, word.bold);
-          const w = width(font, word.text);
-          const space = line.items.length ? width(font, " ") : 0;
+          if (!word.length) continue;
+          const runs = word.map(({ text, bold }) => ({ text, font: dosis(size, bold) }));
+          const w = runs.reduce((sum, run) => sum + width(run.font, run.text), 0);
+          const space = line.items.length ? width(runs[0].font, " ") : 0;
 
           if (line.items.length && line.width + space + w > 1080 * 0.84) {
             lines.push(line);
             line = { align, width: 0, items: [] };
           }
 
-          const x = line.width + (line.items.length ? space : 0);
-          line.items.push({ text: word.text, font, x });
-          line.width = x + w;
+          if (line.items.length) line.width += space;
+          for (const run of runs) {
+            line.items.push({ ...run, x: line.width });
+            line.width += width(run.font, run.text);
+          }
         }
 
         if (blank || line.items.length) lines.push(line);
@@ -98,7 +106,8 @@ export function textTools(ctx: CanvasRenderingContext2D) {
 
       const lineHeight = size * (size === 25 ? 1.28 : 1.34);
       const height = Math.max(1, lines.length) * lineHeight;
-      if (height <= maxHeight || size === 25) return { height, lines, lineHeight };
+      const overflow = height > maxHeight || lines.some((line) => line.width > 1080 * 0.84);
+      if (!overflow || size === 25) return { height, lines, lineHeight, overflow };
     }
   }
 
