@@ -8,15 +8,17 @@ import { client } from "@/lib/orpc";
 import type { NewsSort, PublishedNewsFilterValues } from "@/orpc/news-filters";
 import { EmptyNewsSection } from "./EmptyNewsSection";
 import { FilterSidebar } from "./FilterSidebar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 type Entries = Awaited<ReturnType<typeof client.newsRouter.listPublished>>;
 type Controls = Awaited<ReturnType<typeof client.newsRouter.getPublishedFilters>>;
 type Query = { filters: PublishedNewsFilterValues; sort: NewsSort };
-
-const dateFormatter = new Intl.DateTimeFormat("tr-TR", {
-  dateStyle: "long",
-  timeZone: "Europe/Istanbul",
-});
 
 export function NewsArchive({
   initialEntries,
@@ -99,23 +101,28 @@ export function NewsArchive({
           </p>
           <label className="flex items-center gap-2 text-sm">
             Sıralama
-            <select
+            <Select
               value={sort}
-              onChange={(event) => {
+              onValueChange={(event) => {
                 setLoading(true);
                 setQuery((current) => ({
                   filters: current?.filters ?? {},
-                  sort: event.target.value as NewsSort,
+                  sort: event as NewsSort,
                 }));
               }}
-              className="h-10 rounded-xl border border-border bg-background px-3 focus-visible:outline-2 focus-visible:outline-unog-blue"
+              items={controls.sorting.options}
             >
-              {controls.sorting.options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {controls.sorting.options.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </label>
         </div>
         {error && (
@@ -147,28 +154,27 @@ export function NewsArchive({
           <div className="grid grid-cols-4 gap-3">
             {!error &&
               entries.map((entry) => (
-                <article
+                <Link
                   key={entry.id}
-                  className="rounded-xl border border-border bg-background p-6"
+                  href={`/bulten/${encodeURIComponent(entry.slug)}`}
+                  className="hover:-translate-y-1 transition-transform duration-200"
                 >
-                  {entry.publishedAt && (
-                    <time
-                      dateTime={entry.publishedAt.toISOString()}
-                      className="text-sm text-muted-foreground"
-                    >
-                      {dateFormatter.format(entry.publishedAt)}
-                    </time>
-                  )}
-                  <h2 className="mt-2 text-xl font-semibold">
-                    <Link
-                      href={`/bulten/${encodeURIComponent(entry.slug)}`}
-                      className="hover:underline"
-                    >
-                      {entry.title}
-                    </Link>
-                  </h2>
-                  {entry.summary && <p className="mt-2 text-muted-foreground">{entry.summary}</p>}
-                </article>
+                  <article className="rounded-lg border border-border">
+                    {entry.coverImageUrl && (
+                      <img
+                        src={entry.coverImageUrl}
+                        alt=""
+                        className="max-h-60 w-full rounded-t-lg"
+                      />
+                    )}
+                    <div className="bg-secondary hover:bg-secondary/50 rounded-b-lg p-2">
+                      <h2 className="text-xl font-semibold">{entry.title}</h2>
+                      {entry.summary && (
+                        <p className="mt-2 text-muted-foreground">{entry.summary}</p>
+                      )}
+                    </div>
+                  </article>
+                </Link>
               ))}
           </div>
         </div>

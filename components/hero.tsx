@@ -15,16 +15,6 @@ const SOCIAL_LINKS = [
       insetShadow: "#CC3BA5",
     },
   },
-  // {
-  //   href: "#",
-  //   icon: "/assets/iks.svg",
-  //   colors: {
-  //     background: "#282828",
-  //     foreground: "#fff",
-  //     shadow: "#000000",
-  //     insetShadow: "#000000",
-  //   },
-  // },
   {
     name: "linkedin",
     icon: "/assets/linkedin.svg",
