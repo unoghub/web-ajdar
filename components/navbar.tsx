@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { authClient } from "@/lib/auth-client";
 import { LocaleSwitcher } from "./locale-switcher";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,9 +16,13 @@ const LINKS = [
   { label: "contact", href: "#" },
 ] as const;
 
+const actionClassName =
+  "h-[30px] min-w-[106px] cursor-pointer rounded-xl bg-[#0090C6] px-3 text-base font-semibold hover:bg-[#0090C6]/80";
+
 export function Navbar({ volunteerUrl }: { volunteerUrl?: string }) {
   const t = useTranslations("Navbar");
   const pathname = usePathname();
+  const { data: session } = authClient.useSession();
 
   return (
     <nav className="border-b border-border bg-white shadow">
@@ -31,7 +36,7 @@ export function Navbar({ volunteerUrl }: { volunteerUrl?: string }) {
             className="shrink-0 select-none"
           />
         </Link>
-        <div className="order-3 flex w-full items-center justify-center gap-6 overflow-x-auto min-[1200px]:order-none min-[1200px]:ml-auto min-[1200px]:w-auto min-[1200px]:gap-8">
+        <div className="order-3 flex w-full items-center justify-center-safe gap-6 overflow-x-auto min-[1200px]:order-none min-[1200px]:ml-auto min-[1200px]:w-auto min-[1200px]:gap-8">
           <div className="flex items-center gap-5 min-[1200px]:gap-10">
             {LINKS.map((link) => {
               const isActive =
@@ -56,9 +61,18 @@ export function Navbar({ volunteerUrl }: { volunteerUrl?: string }) {
             <Button
               nativeButton={false}
               render={<a href={volunteerUrl} target="_blank" rel="noopener noreferrer" />}
-              className="h-[30px] min-w-[106px] cursor-pointer rounded-xl bg-[#0090C6] px-3 text-base font-semibold hover:bg-[#0090C6]/80"
+              className={actionClassName}
             >
               GÖNÜLLÜ OL
+            </Button>
+          )}
+          {session?.user && (
+            <Button
+              nativeButton={false}
+              render={<Link href="/dashboard" />}
+              className={actionClassName}
+            >
+              DASHBOARD
             </Button>
           )}
         </div>
